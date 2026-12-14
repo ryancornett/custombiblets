@@ -3,6 +3,7 @@ import { Options } from "./Options";
 export class Plan {
     Name: string = "Your_plan_name";
     Books: string[];
+    SplitLongChapters = false;
     StartDate: Date;
     EndDate: Date;
     ReadingTime: string;

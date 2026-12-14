@@ -56,6 +56,8 @@
           <div class="form-element flex-d-column">
             <label for="days"><span class="material-symbols-outlined" aria-hidden="true">format_list_numbered</span> Reading days</label>
             <div class="days-checkboxes"></div>
+            <label><input type="checkbox" id="split-long"> Split long chapters over 2–3 reading days</label>
+            <small>Includes Psalm 119 in three parts and Luke 1 in two.</small>
           </div>
         </div>
         <div class="form-column right">
@@ -64,14 +66,25 @@
             <h4 for="old-testament">Old Testament</h4>
             <span class="expand expand-ot">+</span>
           </div>
-          <label class="select-all"><input type="checkbox" id="ot-master-checkbox"> Select All</label>
+          <div class="book-actions">
+            <label class="select-all"><input type="checkbox" id="ot-master-checkbox"> Select All</label>
+            <button type="button" id="ot-writing">Add OT in writing order</button>
+          </div>
           <div class="ot-checkboxes"></div>
           <div class="testament-label">
             <h4 for="new-testament">New Testament</h4>
             <span class="expand expand-nt">+</span>
           </div>
-          <label class="select-all"><input type="checkbox" id="nt-master-checkbox"> Select All</label>
+          <div class="book-actions">
+            <label class="select-all"><input type="checkbox" id="nt-master-checkbox"> Select All</label>
+            <button type="button" id="nt-writing">Add NT in writing order</button>
+          </div>
           <div class="nt-checkboxes"></div>
+          <small>Writing dates are approximate. Each shortcut moves that entire testament to the end of your plan.</small>
+          <details id="preview" hidden>
+            <summary aria-live="polite"></summary>
+            <p></p>
+          </details>
         </div>
       </article>
 

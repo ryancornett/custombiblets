@@ -1,3 +1,6 @@
+import { oldWritingOrder, newWritingOrder } from "./public/domain/WritingOrder";
+import { passages } from "./public/domain/Passages";
+import { SelectedDates } from "./public/domain/SelectedDates";
 import { Plan } from "./public/domain/Plan";
 import { Options } from "./public/domain/Options";
 import { Books } from "./public/domain/Books";
@@ -15,9 +18,9 @@ const startDate = <HTMLInputElement> document.getElementById('start-date');
 const minDate = today;
 startDate.min = formatDate(minDate);
 const endDate = <HTMLInputElement> document.getElementById('end-date');
-minDate.setDate(minDate.getDate() + 14);
+
 endDate.min = formatDate(minDate);
-const maxDate = today;
+const maxDate = new Date(today);
 maxDate.setDate(maxDate.getDate() + 730);
 startDate.max = formatDate(maxDate);
 endDate.max = formatDate(maxDate);
@@ -75,64 +78,47 @@ daysCheckboxes.addEventListener('change', (event: Event) => {
     }
 });
 
-const otMasterCheckbox = document.getElementById('ot-master-checkbox') as HTMLInputElement;
-otMasterCheckbox.addEventListener('change', () => {
-    handleMasterCheckboxChange(otMasterCheckbox, otCheckboxes);
-})
-const otCheckboxes = <HTMLDivElement> document.querySelector('.ot-checkboxes');
-generateCheckboxes(otCheckboxes, Books.OldTestament, false);
-otCheckboxes.addEventListener('change', (event: Event) => {
-    editBooksArray(event);
-});
+const splitLong = document.querySelector<HTMLInputElement>('#split-long')!;
+const preview = document.querySelector<HTMLDetailsElement>('#preview')!;
 
-const ntMasterCheckbox = document.getElementById('nt-master-checkbox') as HTMLInputElement;
-ntMasterCheckbox.addEventListener('change', () => {
-    handleMasterCheckboxChange(ntMasterCheckbox, ntCheckboxes);
-})
-const ntCheckboxes = <HTMLDivElement> document.querySelector('.nt-checkboxes');
-generateCheckboxes(ntCheckboxes, Books.NewTestament, false);
-ntCheckboxes.addEventListener('change', (event: Event) => {
-    editBooksArray(event);
-});
+function showSelection() {
+    preview.hidden = !plan.Books.length;
+    preview.querySelector('summary')!.textContent = `Reading order (${plan.Books.length} books)`;
+    preview.querySelector('p')!.textContent = plan.Books.join(' → ');
+    for (const prefix of ['ot', 'nt']) {
+        const inputs = document.querySelectorAll<HTMLInputElement>(`.${prefix}-checkboxes input`);
+        const master = document.querySelector<HTMLInputElement>(`#${prefix}-master-checkbox`)!;
+        inputs.forEach(input => input.checked = plan.Books.includes(input.value));
+        master.checked = Array.from(inputs).every(input => input.checked);
+    }
+}
 
+function setupTestament(prefix: string, canonical: string[], writing: string[]) {
+    const container = document.querySelector<HTMLDivElement>(`.${prefix}-checkboxes`)!;
+    const master = document.querySelector<HTMLInputElement>(`#${prefix}-master-checkbox`)!;
+    generateCheckboxes(container, canonical, false);
+    container.addEventListener('change', event => {
+        const input = event.target as HTMLInputElement;
+        if (input.checked) plan.Books.push(input.value);
+        else plan.Books = plan.Books.filter(book => book !== input.value);
+        showSelection();
+    });
+    master.addEventListener('change', () => {
+        if (master.checked) plan.Books.push(...canonical.filter(book => !plan.Books.includes(book)));
+        else plan.Books = plan.Books.filter(book => !canonical.includes(book));
+        showSelection();
+    });
+    document.getElementById(prefix + '-writing')!.addEventListener('click', () => {
+        plan.Books = plan.Books.filter(book => !canonical.includes(book)).concat(writing);
+        showSelection();
+    });
+}
+
+const otCheckboxes = document.querySelector<HTMLDivElement>('.ot-checkboxes')!;
+const ntCheckboxes = document.querySelector<HTMLDivElement>('.nt-checkboxes')!;
+setupTestament('ot', Books.OldTestament, oldWritingOrder);
+setupTestament('nt', Books.NewTestament, newWritingOrder);
 resetValues();
-
-function editBooksArray(event: Event) {
-    const target = <HTMLInputElement> event.target;
-    if (target && target.type === 'checkbox') {
-        const value = target.value;
-
-        if (target.checked) {
-            if (!plan.Books.includes(value)) {
-                plan.Books.push(value);
-            }
-        } else {
-            plan.Books = plan.Books.filter(option => option !== value);
-        }
-    }
-}
-
-function handleMasterCheckboxChange(target: HTMLInputElement, container: HTMLDivElement) {
-    const checkboxes = container.querySelectorAll('input[type="checkbox"]');
-    if (target.checked) {
-        checkboxes.forEach((checkbox) => {
-            const input = checkbox as HTMLInputElement;
-            input.checked = true;
-            if (!plan.Books.includes(input.value)) {
-                plan.Books.push(input.value);
-            }
-        });
-    } else {
-        checkboxes.forEach((checkbox) => {
-            const input = checkbox as HTMLInputElement;
-            input.checked = false;
-            var index = plan.Books.indexOf(input.value);
-            if (index !== -1) {
-                plan.Books.splice(index, 1);
-            } else { plan.Books.pop(); }
-        });
-    }
-}
 
 function generateCheckboxes(container: HTMLDivElement, arr: string[], selected: boolean) {
     for (let i = 0; i < arr.length; i++) {
@@ -226,23 +212,16 @@ function resetValues() {
         const input = checkbox as HTMLInputElement;
         input.checked = true;
     });
-    otMasterCheckbox.checked = false;
-    let otChecks = otCheckboxes.querySelectorAll('input[type="checkbox"]');
-    ntMasterCheckbox.checked = false;
-    let ntChecks = ntCheckboxes.querySelectorAll('input[type="checkbox"]');
-    let checkboxes = [...otChecks, ...ntChecks];
-    checkboxes.forEach((checkbox) => {
-        const input = checkbox as HTMLInputElement;
-        input.checked = false;
-        var index = plan.Books.indexOf(input.value);
-        if (index !== -1) {
-            plan.Books.splice(index, 1);
-        } else { plan.Books.pop(); }
-    });
+    plan.ReadingDays = [...Options.Days];
     plan.Books = [];
+    splitLong.checked = false;
+    preview.open = false;
+    showSelection();
 }
 
 function setPlanInfo() {
+    plan.SplitLongChapters = splitLong.checked;
+    plan.ReadingTime = timeSelector.value;
     plan.Name = planName.value;
     plan.StartDate = parseDate(startDate.value);
     plan.EndDate = parseDate(endDate.value);
@@ -261,8 +240,19 @@ async function checkForValidPlan(): Promise<boolean> {
         await setAlert("alert", "Don't you think you should add some books?");
         return false;
     }
-    else if (getNumberOfDaysInPlan() > getNumberOfChaptersInPlan()) {
-        await setAlert("alert", "You have more reading days than chapters to read. Please add more books.");
+    const days = new SelectedDates(plan).getDates().length;
+    const units = passages(plan);
+    const minimum = 1 + units.filter(unit => unit.continuation).length;
+    if (!days) {
+        await setAlert("alert", "Choose a date range that includes a selected reading day.");
+        return false;
+    }
+    if (days < minimum) {
+        await setAlert("alert", `Use at least ${minimum} reading days or turn off chapter splitting.`);
+        return false;
+    }
+    if (days > units.length) {
+        await setAlert("alert", `You have ${days} reading days and ${units.length} readings. Add books or shorten the plan.`);
         return false;
     }
     return true;
@@ -276,17 +266,4 @@ async function setAlert(level: string, message: string) {
         alertBox.classList.toggle(level);
         alertBox.textContent = "";
     }, 3500);
-}
-
-function getNumberOfDaysInPlan(): number {
-    const timeDifference = plan.EndDate.getTime() - plan.StartDate.getTime();
-    return timeDifference / (1000 * 60 * 60 * 24);
-}
-
-function getNumberOfChaptersInPlan(): number {
-    let total = 0;
-    plan.Books.forEach((book) => {
-        total += Books.NumberOfChapters[book];
-    })
-    return total;
 }
