@@ -1,0 +1,54 @@
+name: Build Custom Bible Plan
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build and Verify
+    runs-on: ubuntu-latest
+
+    defaults:
+      run:
+        working-directory: bible-plan
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: bible-plan/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build website
+        run: npm run build
+
+      - name: Verify production files
+        run: |
+          test -s dist/index.html
+          test -s dist/print.html
+          test -s dist/styles.css
+          test -s dist/images/bg.webp
+          test -s dist/images/favicon.png
+          test -d dist/assets
+          echo "Production files verified successfully."
+
+      - name: Upload production build
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: bible-plan/dist
