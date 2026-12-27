@@ -25,9 +25,12 @@
     <nav>
       <header>
         <h1>CustomBiblePlan.com</h1>
-        <a id="support" href="https://ko-fi.com/ryancornett" target="_blank">
-          <h6>Support the site</h6>
-        </a>
+        <div class="header-actions">
+          <a class="watch-tutorial" data-tutorial href="https://youtu.be/I5CBASaehFc" target="_blank" rel="noopener">
+            <span aria-hidden="true">▶</span> Watch tutorial
+          </a>
+          <a id="support" href="https://ko-fi.com/ryancornett" target="_blank" rel="noopener">Support the site</a>
+        </div>
       </header>
     </nav>
 
@@ -93,9 +96,24 @@
         <button id="ical"><span class="material-symbols-outlined" aria-hidden="true">calendar_month</span> iCal</button>
         <button id="print"><span class="material-symbols-outlined" aria-hidden="true">print</span> Print</button>
         <button id="clear"><span class="material-symbols-outlined" aria-hidden="true">free_cancellation</span> Clear</button>
+        <a class="calendar-help" data-tutorial href="https://youtu.be/I5CBASaehFc?t=40" target="_blank" rel="noopener">
+          How do I import my iCal file into Google Calendar?
+        </a>
       </div>
       
     </main>
+
+    <dialog id="tutorial" aria-labelledby="tutorial-heading">
+      <div class="tutorial-panel">
+        <div class="tutorial-heading-row">
+          <h2 id="tutorial-heading">How to Create a Custom Bible Reading Plan</h2>
+          <button type="button" aria-label="Close tutorial" autofocus>×</button>
+        </div>
+        <div class="tutorial-player"></div>
+        <a target="_blank" rel="noopener">Watch on YouTube ↗</a>
+      </div>
+    </dialog>
+    <script type="module" src="/tutorial.ts"></script>
 
     <aside></aside>
 

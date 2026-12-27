@@ -399,3 +399,69 @@ footer > p {
 #preview[hidden] { display: none; }
 #preview summary { cursor: pointer; margin-top: .6rem; font-weight: bold; }
 #split-long { flex-shrink: 0; }
+
+/* Tutorial links and video dialog */
+.header-actions, .tutorial-heading-row {
+    display: flex;
+    align-items: center;
+    gap: .65rem;
+}
+.header-actions {
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    margin: .4rem .75rem .75rem;
+}
+.header-actions #support, .watch-tutorial {
+    margin: 0;
+    height: auto;
+    align-self: center;
+    padding: .65rem .75rem;
+    border-radius: .35rem;
+    font: 600 .875rem/1.25 Arial, sans-serif;
+    color: white;
+    text-decoration: none;
+}
+.watch-tutorial { box-shadow: inset 0 0 0 1px #ffffffa6; }
+.watch-tutorial:hover { background: #ffffff20; }
+.watch-tutorial span { margin-right: .25rem; font-size: .75rem; }
+main { display: flex; flex-direction: column; }
+main > .plan-btns { position: static; margin: auto 0 0; padding-top: 1.25rem; }
+.calendar-help {
+    flex-basis: 100%;
+    text-align: center;
+    padding: .45rem 0;
+    font-size: .9rem;
+    line-height: 1.4;
+}
+.calendar-help, #tutorial a { color: #104891; text-underline-offset: .18em; }
+body:has(#tutorial[open]) { overflow: hidden; }
+#tutorial {
+    width: min(92vw, 56rem, 135dvh);
+    max-height: 94dvh;
+    border: none;
+    padding: 0;
+    border-radius: .85rem;
+    color: #10184c;
+    box-shadow: 0 1rem 4rem #0006;
+}
+#tutorial::backdrop { background: rgb(3 8 32 / 78%); }
+.tutorial-heading-row { justify-content: space-between; padding: .55rem .75rem .55rem 1rem; }
+#tutorial h2 { margin: 0; font-size: clamp(1rem, 2.4vw, 1.35rem); }
+#tutorial button {
+    flex: 0 0 44px;
+    height: 44px;
+    border: none;
+    border-radius: 50%;
+    background: #edf2fc;
+    color: inherit;
+    font-size: 1.7rem;
+    cursor: pointer;
+}
+#tutorial button:hover { background: #dbe8ff; }
+.tutorial-player { aspect-ratio: 16 / 9; background: #000; }
+.tutorial-player iframe { display: block; width: 100%; height: 100%; border: 0; }
+#tutorial a { display: inline-block; padding: 1rem; }
+@media (max-width: 480px) {
+    .header-actions { justify-content: center; }
+    header h1 { font-size: min(8vw, 2rem); }
+}
