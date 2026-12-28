@@ -196,14 +196,17 @@ h4 {
 }
 
 .plan-btns {
-    margin: 1rem;
-    display: flex;
-    flex-wrap: wrap;
+    margin-top: 1rem;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 0.5rem;
-    justify-content: center;
 }
 .plan-btns > button {
-    flex-basis: 40%;
+    min-height: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: .35rem;
     border: none;
     background-color: var(--btn);
     color: white;
@@ -296,8 +299,14 @@ footer > p {
         position: relative;
     }
     article {
-        display: flex;
-        gap: 0.75rem;
+        display: grid;
+        grid-template-columns: minmax(17rem, 2fr) minmax(0, 3fr);
+        grid-template-rows: auto 1fr;
+        column-gap: 1.25rem;
+        align-items: start;
+    }
+    main {
+        width: max(65vw, 42rem);
     }
 
     label, input {
@@ -317,9 +326,6 @@ footer > p {
         width: inherit;
     }
 
-    .left {
-        flex-basis: 40%;
-    }
     .days-checkboxes {
         flex-direction: row;
         flex-wrap: wrap;
@@ -330,7 +336,7 @@ footer > p {
     }
 
     .right {
-        flex-basis: 60%;
+        grid-area: 1 / 2 / 3 / 3;
     }
 
     .ot-checkboxes.expanded, .nt-checkboxes.expanded {
@@ -343,11 +349,7 @@ footer > p {
         justify-content: unset;
     }
     .plan-btns {
-        position: absolute;
-        bottom: 0;
-    }
-    .plan-btns > button {
-        max-width: 15vw;
+        grid-area: 2 / 1;
     }
 }
 
@@ -424,10 +426,8 @@ footer > p {
 .watch-tutorial { box-shadow: inset 0 0 0 1px #ffffffa6; }
 .watch-tutorial:hover { background: #ffffff20; }
 .watch-tutorial span { margin-right: .25rem; font-size: .75rem; }
-main { display: flex; flex-direction: column; }
-main > .plan-btns { position: static; margin: auto 0 0; padding-top: 1.25rem; }
 .calendar-help {
-    flex-basis: 100%;
+    grid-column: 1 / -1;
     text-align: center;
     padding: .45rem 0;
     font-size: .9rem;
