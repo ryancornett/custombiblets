@@ -1,3 +1,4 @@
+import { createQuickPlan, quickPlans } from "./public/domain/QuickPlans";
 import { oldWritingOrder, newWritingOrder } from "./public/domain/WritingOrder";
 import { passages } from "./public/domain/Passages";
 import { SelectedDates } from "./public/domain/SelectedDates";
@@ -44,23 +45,16 @@ for (let i = 0; i < Options.Times.length; i++){
     opt.textContent = Options.Times[i];
     timeSelector.appendChild(opt);
 }
-timeSelector.addEventListener('change', function () {
-    plan.ReadingTime = timeSelector.value;
-});
-
-const expandOtBtn = document.querySelector('.expand-ot');
-expandOtBtn?.addEventListener('click', () => {
-    otCheckboxes.classList.toggle('expanded');
-    if (expandOtBtn.textContent == "+") { expandOtBtn.textContent = "-"; }
-    else { expandOtBtn.textContent = "+"; }
-});
-
-const expandNtBtn = document.querySelector('.expand-nt');
-expandNtBtn?.addEventListener('click', () => {
-    ntCheckboxes.classList.toggle('expanded');
-    if (expandNtBtn.textContent == "+") { expandNtBtn.textContent = "-"; }
-    else { expandNtBtn.textContent = "+"; }
-});
+for (const prefix of ['ot', 'nt']) {
+    const toggle = document.querySelector<HTMLButtonElement>(`.expand-${prefix}`)!;
+    const list = document.getElementById(`${prefix}-books`)!;
+    toggle.addEventListener('click', () => {
+        const expanded = list.classList.toggle('expanded');
+        toggle.setAttribute('aria-expanded', String(expanded));
+        toggle.querySelector('span')!.textContent = expanded ? '−' : '+';
+        toggle.querySelector('small')!.textContent = expanded ? 'collapse' : 'expand';
+    });
+}
 
 const daysCheckboxes = <HTMLDivElement> document.querySelector('.days-checkboxes');
 generateCheckboxes(daysCheckboxes, Options.Days, true);
@@ -109,16 +103,15 @@ function setupTestament(prefix: string, canonical: string[], writing: string[]) 
         showSelection();
     });
     document.getElementById(prefix + '-writing')!.addEventListener('click', () => {
+        invalidateUndo();
         plan.Books = plan.Books.filter(book => !canonical.includes(book)).concat(writing);
         showSelection();
     });
 }
 
-const otCheckboxes = document.querySelector<HTMLDivElement>('.ot-checkboxes')!;
-const ntCheckboxes = document.querySelector<HTMLDivElement>('.nt-checkboxes')!;
 setupTestament('ot', Books.OldTestament, oldWritingOrder);
 setupTestament('nt', Books.NewTestament, newWritingOrder);
-resetValues();
+
 
 function generateCheckboxes(container: HTMLDivElement, arr: string[], selected: boolean) {
     for (let i = 0; i < arr.length; i++) {
@@ -200,24 +193,81 @@ printBtn.addEventListener('click', async function () {
 });
 
 const clearBtn = <HTMLButtonElement> document.getElementById('clear');
-clearBtn.addEventListener('click', resetValues);
+const summary = document.getElementById('quick-summary')!;
+const quickButtons = document.getElementById('quick-buttons')!;
+let saved: { plan: Plan; previewOpen: boolean; summary: string } | undefined;
 
-function resetValues() {
+function invalidateUndo() {
+    saved = undefined;
+    clearBtn.children[0].textContent = 'free_cancellation';
+    clearBtn.children[1].textContent = 'Clear';
+    summary.textContent = '';
+}
+
+function renderPlan(next: Plan) {
+    plan = next;
     planName.value = plan.Name;
+    document.title = `Your Plan: ${plan.Name}`;
     startDate.value = formatDate(plan.StartDate);
     endDate.value = formatDate(plan.EndDate);
-    timeSelector.selectedIndex = 0;
-    const dayChecks = daysCheckboxes.querySelectorAll('input[type="checkbox"]');
-    dayChecks.forEach((checkbox) => {
-        const input = checkbox as HTMLInputElement;
-        input.checked = true;
-    });
-    plan.ReadingDays = [...Options.Days];
-    plan.Books = [];
-    splitLong.checked = false;
+    timeSelector.value = plan.ReadingTime;
+    for (const input of daysCheckboxes.querySelectorAll('input')) {
+        input.checked = plan.ReadingDays.includes(input.value);
+    }
+    splitLong.checked = plan.SplitLongChapters;
     preview.open = false;
     showSelection();
 }
+
+clearBtn.addEventListener('click', () => {
+    if (saved) {
+        const previous = saved;
+        invalidateUndo();
+        renderPlan(previous.plan);
+        preview.open = previous.previewOpen;
+        summary.textContent = previous.summary;
+        return;
+    }
+    setPlanInfo();
+    saved = { plan, previewOpen: preview.open, summary: summary.textContent ?? '' };
+    renderPlan(new Plan());
+    summary.textContent = '';
+    clearBtn.children[0].textContent = 'undo';
+    clearBtn.children[1].textContent = 'Undo';
+});
+
+const editor = document.querySelector('article')!;
+editor.addEventListener('input', invalidateUndo);
+editor.addEventListener('change', invalidateUndo);
+
+function populateQuickPlans() {
+    const choices = quickPlans(new Date());
+    quickButtons.replaceChildren();
+    choices.forEach((choice, index) => {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.textContent = choice.name;
+        button.addEventListener('click', () => {
+            const now = new Date();
+            invalidateUndo();
+            const current = quickPlans(now)[index];
+            button.textContent = current.name;
+            renderPlan(createQuickPlan(current, now, timeSelector.value));
+            const days = new SelectedDates(plan).getDates().length;
+            const chapters = passages(plan).length;
+            const pace = days === 1 ? `All ${chapters.toLocaleString('en-US')} chapters today`
+                : `About ${(chapters / days).toFixed(1)} chapters per day`;
+            summary.textContent = `${plan.Name} · ${pace}. Choose CSV, iCal, or Print.`;
+        });
+        quickButtons.append(button);
+    });
+}
+
+renderPlan(plan);
+populateQuickPlans();
+window.addEventListener('focus', () => {
+    if (quickButtons.lastElementChild?.textContent !== `Finish in ${new Date().getFullYear()}`) populateQuickPlans();
+});
 
 function setPlanInfo() {
     plan.SplitLongChapters = splitLong.checked;

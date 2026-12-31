@@ -1,7 +1,8 @@
 import type { Plan } from './Plan';
 
 export class SelectedDates {
-    constructor(private plan: Plan) {}
+    private readonly plan: Plan;
+    constructor(plan: Plan) { this.plan = plan; }
 
     getDates(): string[] {
         const dates: string[] = [];

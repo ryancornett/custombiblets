@@ -1,20 +1,18 @@
+import { Options } from "./Options.ts";
 
-import { Options } from "./Options";
 export class Plan {
-    Name: string = "Your_plan_name";
-    Books: string[];
+    Name = "Your Plan Name";
+    Books: string[] = [];
     SplitLongChapters = false;
     StartDate: Date;
     EndDate: Date;
-    ReadingTime: string;
-    ReadingDays: string[];
-  
-    constructor() {
-      this.Name = "Your_plan_name";
-      this.Books = [];
-      this.StartDate = new Date();
-      this.EndDate = new Date(this.StartDate.getTime() + 14 * 24 * 60 * 60 * 1000);
-      this.ReadingTime = Options.Times[25];
-      this.ReadingDays = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+    ReadingTime = "6:00 AM";
+    ReadingDays = [...Options.Days];
+
+    constructor(today = new Date()) {
+        this.StartDate = new Date(today);
+        this.StartDate.setHours(0, 0, 0, 0);
+        this.EndDate = new Date(this.StartDate);
+        this.EndDate.setDate(this.EndDate.getDate() + 14);
     }
 }

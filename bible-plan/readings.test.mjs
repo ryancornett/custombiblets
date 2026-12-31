@@ -37,3 +37,30 @@ test('whole Bible coverage at different reading speeds', () => {
         assert.ok(days.at(-1).endsWith('22'));
     }
 });
+
+import { Plan } from './public/domain/Plan.ts';
+import { quickPlans, createQuickPlan } from './public/domain/QuickPlans.ts';
+import { SelectedDates } from './public/domain/SelectedDates.ts';
+
+test('defaults and inclusive preset durations', () => {
+    const today = new Date(2027, 2, 1, 19);
+    assert.equal(new Plan().Name, 'Your Plan Name');
+    assert.equal(new Plan().ReadingTime, '6:00 AM');
+    for (const option of quickPlans(today)) {
+        const plan = createQuickPlan(option, today, '6:30 AM');
+        assert.equal(plan.ReadingTime, '6:30 AM');
+        const dates = new SelectedDates(plan).getDates();
+        assert.equal(dates.length, option.days ?? 306);
+        assert.ok(schedule(plan, dates.length).every(Boolean));
+    }
+});
+
+test('finish this year uses local dates, including leap years and December 31', () => {
+    for (const [today, days] of [[new Date(2026,11,31,23),1],[new Date(2027,0,1),365],[new Date(2028,0,1),366]]) {
+        const plan = createQuickPlan(quickPlans(today).at(-1), today, '6:00 AM');
+        assert.equal(plan.Name, 'Finish in ' + today.getFullYear());
+        assert.equal(new SelectedDates(plan).getDates().length, days);
+        assert.equal(passages(plan).length,1189);
+        assert.equal(schedule(plan, days).length, days);
+    }
+});

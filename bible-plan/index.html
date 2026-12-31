@@ -67,22 +67,22 @@
           <h3><span class="material-symbols-outlined" aria-hidden="true">book_2</span> Books <span class="badge">Add in desired reading order</span></h3>
           <div class="testament-label">
             <h4 for="old-testament">Old Testament</h4>
-            <span class="expand expand-ot">+</span>
+            <button type="button" class="expand expand-ot" aria-expanded="false" aria-controls="ot-books"><span aria-hidden="true">+</span> <small>expand</small></button>
           </div>
           <div class="book-actions">
             <label class="select-all"><input type="checkbox" id="ot-master-checkbox"> Select All</label>
             <button type="button" id="ot-writing">Add OT in writing order</button>
           </div>
-          <div class="ot-checkboxes"></div>
+          <div id="ot-books" class="ot-checkboxes"></div>
           <div class="testament-label">
             <h4 for="new-testament">New Testament</h4>
-            <span class="expand expand-nt">+</span>
+            <button type="button" class="expand expand-nt" aria-expanded="false" aria-controls="nt-books"><span aria-hidden="true">+</span> <small>expand</small></button>
           </div>
           <div class="book-actions">
             <label class="select-all"><input type="checkbox" id="nt-master-checkbox"> Select All</label>
             <button type="button" id="nt-writing">Add NT in writing order</button>
           </div>
-          <div class="nt-checkboxes"></div>
+          <div id="nt-books" class="nt-checkboxes"></div>
           <small>Writing dates are approximate. Each shortcut moves that entire testament to the end of your plan.</small>
           <details id="preview" hidden>
             <summary aria-live="polite"></summary>
@@ -91,15 +91,21 @@
         </div>
 
         <div class="plan-btns">
-          <button id="csv"><span class="material-symbols-outlined" aria-hidden="true">format_list_bulleted</span> CSV</button>
-          <button id="ical"><span class="material-symbols-outlined" aria-hidden="true">calendar_month</span> iCal</button>
-          <button id="print"><span class="material-symbols-outlined" aria-hidden="true">print</span> Print</button>
-          <button id="clear"><span class="material-symbols-outlined" aria-hidden="true">free_cancellation</span> Clear</button>
+          <button id="csv"><span class="material-symbols-outlined" aria-hidden="true">format_list_bulleted</span><span class="short-label">CSV</span><span class="full-label">Download CSV</span></button>
+          <button id="ical"><span class="material-symbols-outlined" aria-hidden="true">calendar_month</span><span class="short-label">iCal</span><span class="full-label">Download iCal</span></button>
+          <button id="print"><span class="material-symbols-outlined" aria-hidden="true">print</span><span class="short-label">Print</span><span class="full-label">Print my plan</span></button>
+          <button id="clear"><span class="material-symbols-outlined" aria-hidden="true">free_cancellation</span><span>Clear</span></button>
           <a class="calendar-help" data-tutorial href="https://youtu.be/I5CBASaehFc?t=40" target="_blank" rel="noopener">
             How do I import my iCal file into Google Calendar?
           </a>
         </div>
       </article>
+      <section class="quick-plans" aria-labelledby="quick-heading">
+        <h3 id="quick-heading">Quick plans</h3>
+        <p>Choose a plan to fill in the form. Each starts today, reads daily in Bible order, and keeps your reading time.</p>
+        <div id="quick-buttons"></div>
+        <p id="quick-summary" role="status"></p>
+      </section>
     </main>
 
     <dialog id="tutorial" aria-labelledby="tutorial-heading">
